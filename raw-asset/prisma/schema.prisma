@@ -1,0 +1,431 @@
+// Raw Asset — full production-ready database schema (Phase 1, admin-ready)
+// SQLite for the sandbox via Prisma; the same schema maps to PostgreSQL in production.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────────────────────
+// 1–3. Identity & sessions
+// ─────────────────────────────────────────────────────────────
+
+model User {
+  id                  String                    @id @default(cuid())
+  email               String                    @unique
+  name                String
+  passwordHash        String?
+  role                String                    @default("USER") // USER | ADMIN (Phase 2)
+  provider            String                    @default("credentials") // credentials | google
+  providerAccountId   String?
+  emailVerifiedAt     DateTime?
+  pendingEmail        String?
+  createdAt           DateTime                  @default(now())
+  updatedAt           DateTime                  @updatedAt
+  deletionRequestedAt DateTime?
+  profile             UserProfile?
+  sessions            Session[]
+  carts               Cart[]
+  wishlist            Wishlist?
+  orders              Order[]
+  reviews             Review[]
+  downloadLogs        DownloadLog[]
+  verificationTokens  EmailVerificationToken[]
+  resetTokens         PasswordResetToken[]
+}
+
+model UserProfile {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company       String?
+  jobTitle      String?
+  bio           String?
+  website       String?
+  marketingOptIn Boolean  @default(false)
+  updatedAt     DateTime @updatedAt
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  ipAddress String?
+  userAgent String?
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// ─────────────────────────────────────────────────────────────
+// 4–12. Catalog
+// ─────────────────────────────────────────────────────────────
+
+model Category {
+  id            String        @id @default(cuid())
+  slug          String        @unique
+  name          String
+  description   String?
+  iconName      String?
+  displayOrder  Int           @default(0)
+  isActive      Boolean       @default(true)
+  subcategories Subcategory[]
+  products      Product[]
+}
+
+model Subcategory {
+  id           String    @id @default(cuid())
+  categoryId   String
+  category     Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  slug         String    @unique
+  name         String
+  description  String?
+  displayOrder  Int       @default(0)
+  products     Product[]
+}
+
+model Product {
+  id            String        @id @default(cuid())
+  slug          String        @unique
+  name          String
+  tagline       String?
+  description   String
+  categoryId    String
+  category      Category      @relation(fields: [categoryId], references: [id])
+  subcategoryId String?
+  subcategory   Subcategory?  @relation(fields: [subcategoryId], references: [id])
+  status        String        @default("DRAFT") // DRAFT | PUBLISHED | UNPUBLISHED | ARCHIVED
+  productType   String        @default("TEMPLATE")
+  formats       String        @default("") // comma-separated for filtering
+  software      String?
+  features      String? // JSON array of feature bullets
+  included      String? // JSON array of included items
+  requirements  String?
+  price         Int          @default(0) // cents
+  originalPrice Int? // cents — struck-through price when discounted
+  ratingAvg     Float         @default(0)
+  ratingCount   Int           @default(0)
+  salesCount    Int           @default(0)
+  isFeatured    Boolean       @default(false)
+  versionLabel  String        @default("1.0")
+  publishedAt   DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  deletedAt     DateTime?
+  images        ProductImage[]
+  files         ProductFile[]
+  versions      ProductVersion[]
+  tags          ProductTagLink[]
+  licenses      ProductLicense[]
+  reviews       Review[]
+  orderItems    OrderItem[]
+  cartItems     CartItem[]
+  wishlistItems WishlistItem[]
+  downloadLogs  DownloadLog[]
+  collections   CollectionProduct[]
+}
+
+model ProductImage {
+  id           String   @id @default(cuid())
+  productId    String
+  product      Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url          String
+  alt          String
+  displayOrder Int      @default(0)
+  isPrimary    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  @@index([productId])
+}
+
+/// Private, downloadable source files. Public previews live in /public.
+model ProductFile {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  versionId String?
+  version   ProductVersion? @relation(fields: [versionId], references: [id])
+  storageKey String // relative path inside private storage root
+  fileName  String
+  format    String // ZIP, PDF, FIG, MP4 …
+  mimeType  String
+  sizeBytes Int
+  checksum  String?
+  createdAt DateTime @default(now())
+
+  @@index([productId])
+}
+
+model ProductVersion {
+  id         String   @id @default(cuid())
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  label      String
+  notes      String
+  releasedAt DateTime @default(now())
+  files      ProductFile[]
+}
+
+model ProductTag {
+  id       String            @id @default(cuid())
+  slug     String            @unique
+  name     String
+  products ProductTagLink[]
+}
+
+model ProductTagLink {
+  productId String
+  tagId     String
+  product   Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  tag       ProductTag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([productId, tagId])
+  @@index([tagId])
+}
+
+model License {
+  id            String           @id @default(cuid())
+  code          String           @unique // PERSONAL | COMMERCIAL | EXTENDED
+  name          String
+  shortName     String
+  description   String
+  commercialUse Boolean          @default(false)
+  resaleAllowed Boolean          @default(false)
+  displayOrder  Int              @default(0)
+  products      ProductLicense[]
+}
+
+model ProductLicense {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  licenseId String
+  license   License @relation(fields: [licenseId], references: [id])
+  price     Int // cents
+  isDefault Boolean @default(false)
+
+  @@unique([productId, licenseId])
+  @@index([licenseId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// 13–14. Collections
+// ─────────────────────────────────────────────────────────────
+
+model Collection {
+  id           String              @id @default(cuid())
+  slug         String              @unique
+  name         String
+  description  String
+  coverUrl     String
+  displayOrder Int                 @default(0)
+  status       String              @default("DRAFT")
+  publishedAt  DateTime?
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  products     CollectionProduct[]
+}
+
+model CollectionProduct {
+  collectionId String
+  productId    String
+  displayOrder Int        @default(0)
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  product      Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([collectionId, productId])
+  @@index([productId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// 15–17. Cart & wishlist
+// ─────────────────────────────────────────────────────────────
+
+model Cart {
+  id        String      @id @default(cuid())
+  userId    String      @unique
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     CartItem[]
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+}
+
+model CartItem {
+  id        String   @id @default(cuid())
+  cartId    String
+  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  licenseId String?
+  addedAt   DateTime @default(now())
+
+  @@unique([cartId, productId]) // one-time digital product → no duplicates
+  @@index([productId])
+}
+
+model Wishlist {
+  id        String         @id @default(cuid())
+  userId    String         @unique
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     WishlistItem[]
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+}
+
+model WishlistItem {
+  id         String   @id @default(cuid())
+  wishlistId String
+  wishlist   Wishlist @relation(fields: [wishlistId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  addedAt    DateTime @default(now())
+
+  @@unique([wishlistId, productId])
+  @@index([productId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// 18–21. Orders, payments & downloads
+// ─────────────────────────────────────────────────────────────
+
+model Order {
+  id            String      @id @default(cuid())
+  number        String      @unique
+  userId        String
+  user          User        @relation(fields: [userId], references: [id])
+  status        String      @default("PENDING") // PENDING | PROCESSING | PAID | FAILED | CANCELLED | REFUNDED
+  subtotal      Int
+  discount      Int         @default(0)
+  total         Int
+  currency      String      @default("USD")
+  provider      String?
+  customerEmail String
+  customerName  String
+  placedAt      DateTime    @default(now())
+  paidAt        DateTime?
+  items         OrderItem[]
+  payments      Payment[]
+}
+
+model OrderItem {
+  id          String  @id @default(cuid())
+  orderId     String
+  order       Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String
+  product     Product @relation(fields: [productId], references: [id])
+  productName String
+  licenseId   String?
+  licenseName String?
+  unitPrice   Int
+  price       Int
+  review      Review?
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model Payment {
+  id          String   @id @default(cuid())
+  orderId     String
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  provider    String // sandbox | stripe | …
+  providerRef String?
+  method      String?
+  amount      Int
+  currency    String   @default("USD")
+  status      String   @default("PENDING") // PENDING | PROCESSING | PAID | FAILED | CANCELLED | REFUNDED
+  metadata    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([orderId])
+}
+
+model DownloadLog {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId    String
+  product      Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  fileId       String?
+  orderId     String?
+  ip           String?
+  userAgent    String?
+  downloadedAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([productId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// 22–25. Reviews & account tokens
+// ─────────────────────────────────────────────────────────────
+
+model Review {
+  id         String    @id @default(cuid())
+  productId  String
+  product    Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orderItemId String   @unique
+  orderItem  OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  rating     Int
+  title      String?
+  body       String
+  verified   Boolean   @default(true)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([productId])
+}
+
+model EmailVerificationToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// 26. Settings & support (future admin-manageable)
+// ─────────────────────────────────────────────────────────────
+
+model SiteSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  status    String   @default("NEW")
+  createdAt DateTime @default(now())
+}

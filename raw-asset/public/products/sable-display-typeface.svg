@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <defs>
+  <filter id="grain">
+    <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch"/>
+    <feColorMatrix type="saturate" values="0"/>
+    <feComponentTransfer><feFuncA type="linear" slope="0.055"/></feComponentTransfer>
+  </filter>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#0A0A0A" stroke-width="1" opacity="0.055"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="900" fill="#F5F1E8"/>
+  <rect width="1200" height="900" fill="url(#grid)"/>
+  
+      <rect x="800" y="150" width="240" height="240" rx="30" fill="#6E5A47" opacity="0.18"/>
+      <rect x="900" y="260" width="240" height="240" rx="30" fill="#6E5A47" opacity="0.5"/>
+      <rect x="1000" y="370" width="180" height="180" rx="26" fill="#0A0A0A" opacity="0.85"/>
+      <circle cx="720" cy="620" r="46" fill="#6E5A47" opacity="0.35"/>
+  <rect width="1200" height="900" filter="url(#grain)" opacity="0.5"/>
+  <g font-family="Inter, 'Helvetica Neue', Arial, sans-serif">
+    <text x="76" y="168" font-size="15" font-weight="600" letter-spacing="4.5" fill="#0A0A0A" opacity="0.55">RAW ASSET · FONTS &amp; TYPOGRAPHY</text>
+    <text font-size="82" font-weight="600" letter-spacing="-2.5" fill="#0A0A0A"><tspan x="76" y="262">Sable Display</tspan><tspan x="76" y="354">Typeface</tspan></text>
+    <text x="76" y="472" font-size="19" fill="#0A0A0A" opacity="0.55" letter-spacing="0.2">A sharp editorial serif for headlines and packaging.</text>
+    <line x1="76" y1="790" x2="1124" y2="790" stroke="#0A0A0A" stroke-width="1.5" opacity="0.15"/>
+    <text x="76" y="830" font-size="14" font-weight="600" letter-spacing="2.2" fill="#0A0A0A" opacity="0.6">INSTANT DOWNLOAD · OTF, TTF, WOFF2</text>
+    <text x="1124" y="830" text-anchor="end" font-size="14" fill="#0A0A0A" opacity="0.45" letter-spacing="1.5">FONT</text>
+  </g>
+</svg>

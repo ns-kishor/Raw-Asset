@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+  <defs>
+  <filter id="grain">
+    <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch"/>
+    <feColorMatrix type="saturate" values="0"/>
+    <feComponentTransfer><feFuncA type="linear" slope="0.055"/></feComponentTransfer>
+  </filter></defs>
+  <rect width="1200" height="900" fill="#F8F8F6"/>
+  <g>
+    <rect x="60" y="60" width="1080" height="780" rx="20" fill="#FFFFFF" stroke="#0A0A0A" stroke-opacity="0.09"/>
+    <rect x="60" y="60" width="1080" height="56" rx="20" fill="#F5F1E8"/>
+    <rect x="60" y="96" width="1080" height="20" fill="#F5F1E8"/>
+    <circle cx="88" cy="88" r="6" fill="#0A0A0A" opacity="0.18"/>
+    <circle cx="110" cy="88" r="6" fill="#0A0A0A" opacity="0.18"/>
+    <circle cx="132" cy="88" r="6" fill="#0A0A0A" opacity="0.18"/>
+    <rect x="160" y="78" width="220" height="20" rx="10" fill="#0A0A0A" opacity="0.06"/>
+    
+    <g transform="translate(120 150)">
+      <g transform="translate(0 0)">
+          <rect width="226" height="206" rx="16" fill="#F8F8F6" stroke="#0A0A0A" stroke-opacity="0.06"/>
+          <rect x="16" y="16" width="194" height="98" rx="10" fill="#7A6A55" opacity="0.16"/>
+          <rect x="16" y="130" width="140" height="12" rx="6" fill="#0A0A0A" opacity="0.6"/>
+          <rect x="16" y="154" width="180" height="9" rx="4" fill="#0A0A0A" opacity="0.16"/>
+          <rect x="16" y="176" width="72" height="18" rx="9" fill="#0A0A0A" opacity="0.85"/>
+        </g><g transform="translate(250 0)">
+          <rect width="226" height="206" rx="16" fill="#F8F8F6" stroke="#0A0A0A" stroke-opacity="0.06"/>
+          <rect x="16" y="16" width="194" height="98" rx="10" fill="#7A6A55" opacity="0.30000000000000004"/>
+          <rect x="16" y="130" width="140" height="12" rx="6" fill="#0A0A0A" opacity="0.6"/>
+          <rect x="16" y="154" width="180" height="9" rx="4" fill="#0A0A0A" opacity="0.16"/>
+          <rect x="16" y="176" width="72" height="18" rx="9" fill="#0A0A0A" opacity="0.85"/>
+        </g><g transform="translate(500 0)">
+          <rect width="226" height="206" rx="16" fill="#F8F8F6" stroke="#0A0A0A" stroke-opacity="0.06"/>
+          <rect x="16" y="16" width="194" height="98" rx="10" fill="#7A6A55" opacity="0.44000000000000006"/>
+          <rect x="16" y="130" width="140" height="12" rx="6" fill="#0A0A0A" opacity="0.6"/>
+          <rect x="16" y="154" width="180" height="9" rx="4" fill="#0A0A0A" opacity="0.16"/>
+          <rect x="16" y="176" width="72" height="18" rx="9" fill="#0A0A0A" opacity="0.85"/>
+        </g><g transform="translate(0 230)">
+          <rect width="226" height="206" rx="16" fill="#F8F8F6" stroke="#0A0A0A" stroke-opacity="0.06"/>
+          <rect x="16" y="16" width="194" height="98" rx="10" fill="#7A6A55" opacity="0.16"/>
+          <rect x="16" y="130" width="140" height="12" rx="6" fill="#0A0A0A" opacity="0.6"/>
+          <rect x="16" y="154" width="180" height="9" rx="4" fill="#0A0A0A" opacity="0.16"/>
+          <rect x="16" y="176" width="72" height="18" rx="9" fill="#0A0A0A" opacity="0.85"/>
+        </g><g transform="translate(250 230)">
+          <rect width="226" height="206" rx="16" fill="#F8F8F6" stroke="#0A0A0A" stroke-opacity="0.06"/>
+          <rect x="16" y="16" width="194" height="98" rx="10" fill="#7A6A55" opacity="0.30000000000000004"/>
+          <rect x="16" y="130" width="140" height="12" rx="6" fill="#0A0A0A" opacity="0.6"/>
+          <rect x="16" y="154" width="180" height="9" rx="4" fill="#0A0A0A" opacity="0.16"/>
+          <rect x="16" y="176" width="72" height="18" rx="9" fill="#0A0A0A" opacity="0.85"/>
+        </g><g transform="translate(500 230)">
+          <rect width="226" height="206" rx="16" fill="#F8F8F6" stroke="#0A0A0A" stroke-opacity="0.06"/>
+          <rect x="16" y="16" width="194" height="98" rx="10" fill="#7A6A55" opacity="0.44000000000000006"/>
+          <rect x="16" y="130" width="140" height="12" rx="6" fill="#0A0A0A" opacity="0.6"/>
+          <rect x="16" y="154" width="180" height="9" rx="4" fill="#0A0A0A" opacity="0.16"/>
+          <rect x="16" y="176" width="72" height="18" rx="9" fill="#0A0A0A" opacity="0.85"/>
+        </g>
+    </g>
+  </g>
+  <rect width="1200" height="900" filter="url(#grain)" opacity="0.4"/>
+</svg>
