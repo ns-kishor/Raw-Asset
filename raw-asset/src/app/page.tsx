@@ -53,15 +53,15 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="container-page mt-20 sm:mt-24" aria-labelledby="featured-heading">
+      <section className="container-page mt-20 sm:mt-24" aria-labelledby="new-heading">
         <SectionHeader
-          eyebrow="Hand-picked"
-          title="Featured products"
-          description="A short list of assets we keep coming back to — practical, well built and ready to use."
-          action={{ label: "Explore all", href: "/explore" }}
+          eyebrow="Fresh in the catalog"
+          title="Recently Added"
+          description="Recently published assets, ready for your next project."
+          action={{ label: "See all new assets", href: "/search?sort=newest" }}
         />
         <div className="mt-7">
-          <ProductGrid products={featured} wishlisted={wishlisted} />
+          <ProductGrid products={arrivals} wishlisted={wishlisted} />
         </div>
       </section>
 
@@ -102,15 +102,15 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      <section className="container-page mt-20 sm:mt-24" aria-labelledby="new-heading">
+      <section className="container-page mt-20 sm:mt-24" aria-labelledby="featured-heading">
         <SectionHeader
-          eyebrow="Fresh in the catalog"
-          title="New arrivals"
-          description="Recently published assets, ready for your next project."
-          action={{ label: "See all new assets", href: "/search?sort=newest" }}
+          eyebrow="Hand-picked"
+          title="Featured products"
+          description="A short list of assets we keep coming back to — practical, well built and ready to use."
+          action={{ label: "Explore all", href: "/explore" }}
         />
         <div className="mt-7">
-          <ProductGrid products={arrivals} wishlisted={wishlisted} />
+          <ProductGrid products={featured} wishlisted={wishlisted} />
         </div>
       </section>
 

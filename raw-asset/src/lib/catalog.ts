@@ -103,18 +103,18 @@ export async function listProducts(params: ListParams) {
     if (params.priceMin !== undefined) where.price.gte = params.priceMin;
     if (params.priceMax !== undefined) where.price.lte = params.priceMax;
   }
-  if (params.format) where.formats = { contains: params.format };
-  if (params.software) where.software = { contains: params.software };
+  if (params.format) where.formats = { contains: params.format, mode: "insensitive" };
+  if (params.software) where.software = { contains: params.software, mode: "insensitive" };
   if (params.productType) where.productType = params.productType;
   if (params.rating) where.ratingAvg = { gte: params.rating };
 
   if (params.q) {
     const query = params.q.trim();
     where.OR = [
-      { name: { contains: query } },
-      { tagline: { contains: query } },
-      { description: { contains: query } },
-      { tags: { some: { tag: { name: { contains: query } } } } },
+      { name: { contains: query, mode: "insensitive" } },
+      { tagline: { contains: query, mode: "insensitive" } },
+      { description: { contains: query, mode: "insensitive" } },
+      { tags: { some: { tag: { name: { contains: query, mode: "insensitive" } } } } },
     ];
   }
 
@@ -177,8 +177,8 @@ export async function getSearchSuggestions(query: string, limit = 6) {
         status: "PUBLISHED",
         deletedAt: null,
         OR: [
-          { name: { contains: q } },
-          { tags: { some: { tag: { name: { contains: q } } } } },
+          { name: { contains: q, mode: "insensitive" } },
+          { tags: { some: { tag: { name: { contains: q, mode: "insensitive" } } } } },
         ],
       },
       take: limit,
@@ -192,7 +192,7 @@ export async function getSearchSuggestions(query: string, limit = 6) {
       },
     }),
     db.category.findMany({
-      where: { isActive: true, name: { contains: q } },
+      where: { isActive: true, name: { contains: q, mode: "insensitive" } },
       take: 4,
       select: { slug: true, name: true },
     }),

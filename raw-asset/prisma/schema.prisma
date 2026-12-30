@@ -1,13 +1,14 @@
 // Raw Asset — full production-ready database schema (Phase 1, admin-ready)
-// SQLite for the sandbox via Prisma; the same schema maps to PostgreSQL in production.
+// PostgreSQL / Supabase via Prisma.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 // ─────────────────────────────────────────────────────────────
