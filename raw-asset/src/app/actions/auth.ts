@@ -74,7 +74,8 @@ export async function loginAction(_prev: AuthActionState, formData: FormData): P
   const nextPath = safeNextPath(formData.get("next")?.toString() || "/account");
 
   const user = await db.user.findUnique({ where: { email } });
-  if (!user || !user.passwordHash) {
+  // Admin accounts cannot sign in through the public customer login route.
+  if (!user || !user.passwordHash || user.role === "ADMIN") {
     return { error: "Email or password is incorrect." };
   }
 

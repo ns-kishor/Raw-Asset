@@ -1,7 +1,7 @@
 import "server-only";
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { db } from "./db";
 import { env } from "./env";
 import {
@@ -109,6 +109,14 @@ export async function requireUser(nextPath?: string): Promise<SessionUser> {
 export async function requireGuest(nextPath = "/account") {
   const user = await getCurrentUser();
   if (user) redirect(safeNextPath(nextPath));
+}
+
+export async function requireAdmin(): Promise<SessionUser> {
+  const user = await getCurrentUser();
+  if (!user || user.role !== "ADMIN") {
+    notFound();
+  }
+  return user;
 }
 
 export async function requestMeta(headers: Headers): Promise<RequestMeta> {
